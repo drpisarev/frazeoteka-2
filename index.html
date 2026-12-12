@@ -114,10 +114,13 @@ dialog::backdrop{background:rgba(7,17,40,.38)}
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .full{grid-column:1/-1}
 .status{font-size:13px;font-weight:800;margin-top:8px}
-.status.ok{color:#18794e}.status.err{color:#b42318}
+.status.ok{color:#18794e}.status.err{color:#b42318}.status.warn{color:#9a6700}
+.dup-report{margin-top:10px;font-size:13px;font-weight:500;color:#253865;border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:320px;overflow:auto;background:#fbfcfe}
+.dup-report div{padding:5px 0;border-bottom:1px solid #f0f2f7}.dup-report div:last-child{border:0}
+.dup-report b{color:#10245b}.dup-report .muted{color:#7b86a0}
 @media(max-width:1000px){
   .header-inner{flex-wrap:wrap}.brand{min-width:0}.nav{order:3;width:100%;overflow:auto}
-  .layout{grid-template-columns:1fr}.sidebar{order:2}.content{order:1}
+  .layout{grid-template-columns:1fr}.sidebar{order:1}.content{order:2}
   .entry-list{max-height:300px}
 }
 @media(max-width:680px){
@@ -156,7 +159,7 @@ dialog::backdrop{background:rgba(7,17,40,.38)}
   <div class="hero-tools">
     <div class="searchbox">
       <span class="search-icon">⌕</span>
-      <input id="searchInput" placeholder="Pretraži frazu, reč ili izraz...">
+      <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Pretraži frazu, reč ili izraz… (može i bez č, ć, š, ž, đ)">
     </div>
     <button class="advanced" id="resetBtn">Očisti pretragu</button>
   </div>
@@ -199,10 +202,11 @@ dialog::backdrop{background:rgba(7,17,40,.38)}
 
     <section class="admin-view active" id="addView">
       <div class="field">
-        <label>JSON iz ChatGPT-a</label>
+        <label>JSON sa novim odrednicama</label>
         <textarea id="jsonInput" class="json" placeholder='{"entries":[...]}'></textarea>
       </div>
       <div class="toolbar">
+        <button class="btn" id="checkJsonBtn">Proveri duplikate</button>
         <button class="btn primary" id="addJsonBtn">Dodaj u rečnik</button>
       </div>
       <div id="addStatus" class="status"></div>
@@ -1041,6 +1045,248 @@ $("exportMdBtn").onclick=()=>{
     "text/markdown;charset=utf-8"
   );
 };
+// --- PATCH 2: pretraga (bez dijakritike, ćirilica, rangiranje) + provera duplikata ---
+
+const TRANSLIT={"а":"a","б":"b","в":"v","г":"g","д":"d","ђ":"dj","е":"e","ё":"e","ж":"ž","з":"z","и":"i","й":"j","ј":"j","к":"k","л":"l","љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t","ћ":"ć","у":"u","ф":"f","х":"h","ц":"c","ч":"č","џ":"dž","ш":"š","щ":"šč","ъ":"","ы":"y","ь":"","э":"e","ю":"ju","я":"ja"};
+
+// Свёртка для поиска: нижний регистр, кириллица → латиница,
+// без диакритики (č→c, š→s, đ→dj), без знаков препинания.
+function fold(s){
+  s=String(s??"").toLowerCase();
+  s=s.replace(/[Ѐ-ӿ]/g,c=>TRANSLIT[c]??c);
+  s=s.replace(/đ/g,"dj").normalize("NFD").replace(/[̀-ͯ]/g,"");
+  return s.replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+}
+
+const STOP_SR=new Set(`se si sam smo ste su je jesam biti bi bih bismo da i a ili ni ne u na o od do za sa s iz po pod pred pri kroz
+kod k ka uz nad medju li pa te to taj ta mi ti mu ga me joj im ih nam vam nas vas ono ovo kao sta sto ko kad kada gde
+bas ma bre eto evo ali vec jos sve svi nego nekome nesto nekoga necega nekim necim nekog neceg neko neciji necija
+necije sebi sebe svoj svoje svoja svoju neki neka neke`.split(/\s+/).filter(Boolean));
+
+function toks(s){return fold(s).split(" ").filter(t=>t.length>1&&!STOP_SR.has(t))}
+
+// ---------- ПОИСК ----------
+
+const SIDX=new WeakMap();
+function sidx(e){
+  let s=SIDX.get(e);
+  if(!s){
+    const w=x=>" "+fold(x)+" ";
+    s={
+      h:w(e.headword_latin),
+      k:w([e.keyword,...(e.synonyms_sr||[]),...(e.analogs_ru||[])].join(" | ")),
+      d:w([e.definition_ru,e.literal_ru].join(" | ")),
+      x:w((e.examples||[]).flatMap(x=>[x?.serbian_latin,x?.russian]).join(" | ")),
+      n:w([e.note,e.register].join(" | "))
+    };
+    SIDX.set(e,s);
+  }
+  return s;
+}
+
+function scoreEntry(e,q,qt){
+  const s=sidx(e);
+  let total=0;
+  for(const t of qt){
+    let best=0;
+    if(s.h.includes(" "+t))best=100; else if(s.h.includes(t))best=60;
+    else if(s.k.includes(" "+t))best=45; else if(s.k.includes(t))best=35;
+    else if(s.d.includes(" "+t))best=30; else if(s.d.includes(t))best=20;
+    else if(s.x.includes(" "+t))best=14; else if(s.x.includes(t))best=10;
+    else if(s.n.includes(" "+t))best=6; else if(s.n.includes(t))best=4;
+    if(!best)return 0;           // все слова запроса должны найтись
+    total+=best;
+  }
+  const h=s.h.trim();
+  if(h===q)total+=1000;
+  else if(h.startsWith(q))total+=400;
+  else if(s.h.includes(" "+q))total+=250;
+  else if(s.k.includes(" "+q))total+=120;
+  else if(s.d.includes(q))total+=40;
+  return total;
+}
+
+function alphaOk(e){
+  if(alpha==="SVE")return true;
+  const h=norm(e.headword_latin).replace(/^[^\p{L}]+/u,"");
+  const a=norm(alpha);
+  if(!h.startsWith(a))return false;
+  if(a==="d"&&h.startsWith("dž"))return false;
+  if(a==="l"&&h.startsWith("lj"))return false;
+  if(a==="n"&&h.startsWith("nj"))return false;
+  return true;
+}
+
+function filtered(){
+  const q=fold($("searchInput").value), t=$("typeFilter").value, r=$("registerFilter").value;
+  const base=entries.filter(e=>(!t||e.type===t)&&(!r||(e.register||"").startsWith(r))&&alphaOk(e));
+  if(!q)return base;
+  const qt=q.split(" ").filter(Boolean);
+  return base
+    .map(e=>[scoreEntry(e,q,qt),e])
+    .filter(x=>x[0]>0)
+    .sort((a,b)=>b[0]-a[0]||String(a[1].headword_latin||"").localeCompare(String(b[1].headword_latin||""),"sr-Latn"))
+    .map(x=>x[1]);
+}
+
+const isNarrow=()=>window.matchMedia("(max-width:1000px)").matches;
+
+function renderList(f=filtered()){
+  const q=$("searchInput").value.trim();
+  const unsynced=hasUnsyncedChanges()?" · lokalne izmene još nisu na GitHub-u":"";
+  $("foundLabel").textContent=`Pronađeno: ${f.length}${unsynced}`;
+  $("entryList").innerHTML=f.length
+    ? f.map(e=>`<div class="entry-item ${e.headword_latin===selected?'active':''}" data-k="${esc(e.headword_latin)}"><div class="word">${esc(e.headword_latin)}</div><div class="shortdef">${esc(e.definition_ru||"")}</div></div>`).join("")
+    : `<div class="empty">Nema rezultata${q?` za „${esc(q)}“`:""}.</div>`;
+  $("entryList").querySelectorAll(".entry-item").forEach(x=>x.onclick=()=>{
+    selected=x.dataset.k; renderList(); renderEntry();
+    if(isNarrow())$("content").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+
+let searchTimer=null;
+function runSearch(){
+  const q=$("searchInput").value.trim();
+  if(q&&alpha!=="SVE"){alpha="SVE";buildAlphabet();}
+  const f=filtered();
+  if(q&&f.length)selected=f[0].headword_latin;
+  renderList(f);
+  renderEntry();
+  $("entryList").scrollTop=0;
+}
+$("searchInput").oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,150)};
+$("searchInput").onkeydown=ev=>{
+  if(ev.key==="Enter"){
+    clearTimeout(searchTimer);runSearch();
+    if(isNarrow()){$("searchInput").blur();}
+  }
+};
+
+// ---------- ПРОВЕРКА ДУБЛЕЙ ----------
+
+let IDF=new Map(), IDF_N=1;
+function buildIdf(){
+  const df=new Map();
+  for(const e of entries)for(const t of new Set(toks(e.headword_latin)))df.set(t,(df.get(t)||0)+1);
+  IDF_N=entries.length||1;
+  IDF=new Map([...df].map(([t,c])=>[t,Math.log((IDF_N+1)/(c+1))+0.5]));
+}
+const wt=t=>IDF.get(t)??(Math.log(IDF_N+2)+0.5);
+function tmatch(a,b){
+  if(a===b)return true;
+  if(Math.min(a.length,b.length)<4||Math.abs(a.length-b.length)>3)return false;
+  const k=Math.max(4,Math.min(a.length,b.length)-2);
+  return a.slice(0,k)===b.slice(0,k);
+}
+// F1 по весам редкости слов + число совпавших слов
+function simHead(a,b){
+  const A=toks(a),B=toks(b);
+  if(!A.length||!B.length)return [0,0];
+  const ma=A.filter(x=>B.some(y=>tmatch(x,y))), mb=B.filter(y=>A.some(x=>tmatch(x,y)));
+  if(!ma.length)return [0,0];
+  const sum=l=>l.reduce((s,t)=>s+wt(t),0);
+  const qa=sum(ma)/sum(A), cb=sum(mb)/sum(B);
+  return [2*qa*cb/(qa+cb), ma.length];
+}
+function findSimilar(head,pool){
+  const fq=fold(head), out=[];
+  for(const e of pool){
+    const h=e.headword_latin||"";
+    if(fold(h)===fq){out.push({kind:"isto",s:9,h});continue}
+    const [s,m]=simHead(head,h);
+    if(s>=0.8&&m>=2)out.push({kind:"dup",s,h});
+    else if(s>=0.55)out.push({kind:"srodno",s,h});
+  }
+  return out.sort((a,b)=>b.s-a.s).slice(0,5);
+}
+
+function parseIncoming(text){
+  const clean=String(text||"").trim().replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"").trim();
+  if(!clean)throw new Error("Polje je prazno.");
+  const d=JSON.parse(clean);let arr;
+  if(Array.isArray(d))arr=d; else if(Array.isArray(d.entries))arr=d.entries; else if(d&&d.headword_latin)arr=[d];
+  else throw new Error("Ne mogu da pronađem entries.");
+  const bad=arr.filter(e=>!e||!String(e.headword_latin||"").trim());
+  if(bad.length)throw new Error(`${bad.length} odrednica nema headword_latin.`);
+  return arr;
+}
+
+function importReport(arr){
+  buildIdf();
+  const seen=new Map();
+  return arr.map(e=>{
+    const k=fold(e.headword_latin);
+    const twin=seen.get(k); seen.set(k,e.headword_latin);
+    return {e,c:findSimilar(e.headword_latin,entries),twin};
+  });
+}
+function reportHTML(rep){
+  const q=s=>`„${esc(s)}“`;
+  return '<div class="dup-report">'+rep.map(({e,c,twin})=>{
+    const same=c.filter(x=>x.kind==="isto"), dup=c.filter(x=>x.kind==="dup"), rel=c.filter(x=>x.kind==="srodno");
+    let line=`<b>${esc(e.headword_latin)}</b> — `;
+    if(twin)line+=`⚠️ ponavlja se u ovom paketu (${q(twin)}); `;
+    if(same.length)line+=`♻️ već postoji kao ${same.map(x=>q(x.h)).join(", ")} — biće <b>zamenjena</b> novom verzijom`;
+    else if(dup.length)line+=`⚠️ moguće duplikat: ${dup.map(x=>q(x.h)).join(", ")}`;
+    else line+=`✅ nova`;
+    if(rel.length)line+=` <span class="muted">· srodno: ${rel.slice(0,3).map(x=>q(x.h)).join(", ")}</span>`;
+    return `<div>${line}</div>`;
+  }).join("")+'</div>';
+}
+const isRisky=rep=>rep.some(r=>r.twin||r.c.some(x=>x.kind!=="srodno"));
+
+let pendingImport=null;
+function resetAddBtn(){pendingImport=null;$("addJsonBtn").textContent="Dodaj u rečnik"}
+$("jsonInput").oninput=resetAddBtn;
+
+$("checkJsonBtn").onclick=()=>{
+  try{
+    const rep=importReport(parseIncoming($("jsonInput").value));
+    const n=rep.filter(r=>!r.twin&&!r.c.some(x=>x.kind!=="srodno")).length;
+    $("addStatus").className="status "+(isRisky(rep)?"warn":"ok");
+    $("addStatus").innerHTML=`Novih: ${n} od ${rep.length}.`+reportHTML(rep);
+  }catch(err){$("addStatus").className="status err";$("addStatus").textContent=err.message}
+};
+
+$("addJsonBtn").onclick=async()=>{
+  const text=$("jsonInput").value;
+  let arr,rep;
+  try{arr=parseIncoming(text);rep=importReport(arr)}
+  catch(err){$("addStatus").className="status err";$("addStatus").textContent=err.message;return}
+
+  if(isRisky(rep)&&pendingImport!==text){
+    pendingImport=text;
+    $("addJsonBtn").textContent="Potvrdi dodavanje";
+    $("addStatus").className="status warn";
+    $("addStatus").innerHTML="Pronađene su postojeće ili slične odrednice. Proverite spisak i pritisnite „Potvrdi dodavanje“ ako je sve u redu."+reportHTML(rep);
+    return;
+  }
+  resetAddBtn();
+
+  let a=0,u=0;
+  arr.forEach(e=>{
+    const k=fold(e.headword_latin);
+    const i=entries.findIndex(x=>fold(x.headword_latin)===k);
+    if(i>=0){entries[i]=e;u++}else{entries.push(e);a++}
+    selected=e.headword_latin;
+  });
+  entries.sort((x,y)=>String(x.headword_latin||"").localeCompare(String(y.headword_latin||""),"sr-Latn"));
+  saveLocal();buildFilters();renderList();renderEntry();
+
+  $("addStatus").className="status ok";
+  $("addStatus").textContent=`Dodato: ${a}, ažurirano: ${u}. Sačuvano lokalno.`;
+  try{
+    await pushToGitHub($("addStatus"));
+    $("addStatus").className="status ok";
+    $("addStatus").textContent=`Dodato: ${a}, ažurirano: ${u}. Sačuvano lokalno i na GitHub.`;
+    $("jsonInput").value="";
+  }catch(err){
+    $("addStatus").className="status err";
+    $("addStatus").textContent=`Sačuvano lokalno, ali nije sačuvano na GitHub: ${err.message}`;
+  }
+};
+// --- END PATCH 2 ---
+
 init();
 </script>
 <footer style="max-width:1480px;margin:0 auto 22px;padding:0 22px;color:#7b86a0;font-size:11px;text-align:right">
