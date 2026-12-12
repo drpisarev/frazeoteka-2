@@ -16076,18 +16076,34 @@
       "keyword": "ormar"
     },
     {
-      "headword_latin": "izgubiti / gubiti tlo pod nogama",
+      "headword_latin": "Izgubiti / gubiti tlo pod nogama",
       "type": "frazeologizam",
-      "definition_ru": "Потерять почву под ногами; утратить уверенность, поддержку или контроль над положением.",
+      "definition_ru": "потерять почву под ногами; потерять опору; утратить устойчивость и уверенность",
       "synonyms_sr": [
+        "izgubiti oslonac",
+        "izgubiti sigurnost",
+        "biti dezorijentisan",
+        "početi da se raspada",
         "gubiti oslonac",
         "gubiti sigurnost",
         "gubiti kontrolu",
         "biti ozbiljno uzdrman"
       ],
-      "literal_ru": "Потерять землю под ногами.",
-      "register": "Нейтральное, образное; часто публицистическое.",
+      "literal_ru": "потерять землю под ногами",
+      "register": "разг.-публицист., экспр.; о человеке, организации, системе или идее, утративших устойчивость и контроль над ситуацией",
       "examples": [
+        {
+          "serbian_latin": "To su priče o običnim ljudima... koji se slome, izgube tlo pod nogama i učine nešto nezamislivo.",
+          "russian": "Это истории обычных людей, которые ломаются, теряют почву под ногами и совершают нечто немыслимое.",
+          "source": "RTS, 2024",
+          "url": "https://rts.rs/lat/tv/rts-sat/5636206/branilac.html"
+        },
+        {
+          "serbian_latin": "Demokratska stranka gubi tlo pod nogama.",
+          "russian": "Демократическая партия теряет почву под ногами.",
+          "source": "Danas, 2012",
+          "url": "https://www.danas.rs/vesti/drustvo/umesto-parlamenta-i-stranaka-vlast-kritikuju-mediji-i-nevladin-sektor/"
+        },
         {
           "serbian_latin": "Režim je, potpuno izolovan, gubio tlo pod nogama.",
           "russian": "Режим, оказавшись в полной изоляции, терял почву под ногами.",
@@ -16101,8 +16117,8 @@
           "url": "https://direktno.rs/vesti/drustvo-i-ekonomija/577155/aleksandar-vucic-studenti-protest-lopandic-djukic-andjelkovic.html"
         }
       ],
-      "note": "Форма gubiti описывает продолжающийся процесс, а izgubiti — уже наступивший результат. Выражение может относиться к человеку, власти, организации или общественному движению.",
-      "keyword": "tlo; noga"
+      "note": "Значение почти совпадает с русским, но сербский оборот очень легко переносится с человека на партию, власть, систему или целую модель поведения. Это не обязательно мгновенная паника: gubiti tlo pod nogama может описывать постепенную потерю позиций и устойчивости.",
+      "keyword": "izgubiti tlo pod nogama"
     },
     {
       "headword_latin": "izgubiti kompas",
@@ -16132,35 +16148,6 @@
       ],
       "note": "Выражение относится как к человеку, так и к организации, компании или политическому движению.",
       "keyword": "kompas"
-    },
-    {
-      "headword_latin": "Izgubiti tlo pod nogama",
-      "type": "frazeologizam",
-      "definition_ru": "потерять почву под ногами; потерять опору; утратить устойчивость и уверенность",
-      "synonyms_sr": [
-        "izgubiti oslonac",
-        "izgubiti sigurnost",
-        "biti dezorijentisan",
-        "početi da se raspada"
-      ],
-      "literal_ru": "потерять землю под ногами",
-      "register": "разг.-публицист., экспр.; о человеке, организации, системе или идее, утративших устойчивость и контроль над ситуацией",
-      "examples": [
-        {
-          "serbian_latin": "To su priče o običnim ljudima... koji se slome, izgube tlo pod nogama i učine nešto nezamislivo.",
-          "russian": "Это истории обычных людей, которые ломаются, теряют почву под ногами и совершают нечто немыслимое.",
-          "source": "RTS, 2024",
-          "url": "https://rts.rs/lat/tv/rts-sat/5636206/branilac.html"
-        },
-        {
-          "serbian_latin": "Demokratska stranka gubi tlo pod nogama.",
-          "russian": "Демократическая партия теряет почву под ногами.",
-          "source": "Danas, 2012",
-          "url": "https://www.danas.rs/vesti/drustvo/umesto-parlamenta-i-stranaka-vlast-kritikuju-mediji-i-nevladin-sektor/"
-        }
-      ],
-      "note": "Значение почти совпадает с русским, но сербский оборот очень легко переносится с человека на партию, власть, систему или целую модель поведения. Это не обязательно мгновенная паника: gubiti tlo pod nogama может описывать постепенную потерю позиций и устойчивости.",
-      "keyword": "izgubiti tlo pod nogama"
     },
     {
       "headword_latin": "Izgubiti živce",
