@@ -117,7 +117,11 @@ dialog::backdrop{background:rgba(7,17,40,.38)}
 .status.ok{color:#18794e}.status.err{color:#b42318}.status.warn{color:#9a6700}
 .dup-report{margin-top:10px;font-size:13px;font-weight:500;color:#253865;border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:320px;overflow:auto;background:#fbfcfe}
 .dup-report div{padding:5px 0;border-bottom:1px solid #f0f2f7}.dup-report div:last-child{border:0}
-.dup-report b{color:#10245b}.dup-report .muted{color:#7b86a0}
+.dup-report b{color:#10245b}
+.ex-edit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fbfcfe}
+.ex-edit textarea{min-height:58px;margin-bottom:6px}.ex-edit input{margin-bottom:6px}
+.ex-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;font-weight:800;color:#405274}
+.ex-head .btn{padding:4px 9px;font-size:12px}.dup-report .muted{color:#7b86a0}
 @media(max-width:1000px){
   .header-inner{flex-wrap:wrap}.brand{min-width:0}.nav{order:3;width:100%;overflow:auto}
   .layout{grid-template-columns:1fr}.sidebar{order:1}.content{order:2}
@@ -224,9 +228,11 @@ dialog::backdrop{background:rgba(7,17,40,.38)}
       <div class="field"><label>note</label><textarea id="f_note"></textarea></div>
       <div class="field"><label>keyword</label><input id="f_keyword"></div>
       <div class="toolbar">
-        <button class="btn primary" id="saveEditBtn">Sačuvaj lokalno</button>
+        <button class="btn primary" id="saveEditBtn">Sačuvaj</button>
         <button class="btn danger" id="deleteBtn">Obriši</button>
       </div>
+      <div id="editStatus" class="status"></div>
+      <datalist id="typeList"><option>izraz</option><option>frazeologizam</option><option>poslovica</option><option>izreka</option><option>krilatica</option><option>kolokacija</option><option>poređenje</option><option>imenica</option><option>glagol</option><option>pridev</option><option>prilog</option><option>uzvik</option><option>sleng</option><option>replika</option></datalist>
     </section>
 
     <section class="admin-view" id="githubView">
@@ -1286,6 +1292,258 @@ $("addJsonBtn").onclick=async()=>{
   }
 };
 // --- END PATCH 2 ---
+
+// --- PATCH 3: bezbedno čuvanje (izmena se primenjuje na svežu bazu sa GitHub-a),
+//     red lokalnih izmena, uređivanje svih primera, keš bez ponovnog preuzimanja ---
+
+const QUEUEKEY="frazeoteka2_queue";
+const keyOf=h=>fold(h);
+const sortEntries=a=>a.sort((x,y)=>String(x.headword_latin||"").localeCompare(String(y.headword_latin||""),"sr-Latn"));
+
+function loadQueue(){try{return JSON.parse(localStorage.getItem(QUEUEKEY)||"[]")}catch{return[]}}
+function saveQueue(q){try{q.length?localStorage.setItem(QUEUEKEY,JSON.stringify(q)):localStorage.removeItem(QUEUEKEY)}catch(e){console.warn("Red izmena nije sačuvan",e)}}
+function hasUnsyncedChanges(){return loadQueue().length>0}
+function markSynced(){saveQueue([]);try{localStorage.removeItem(DIRTYKEY)}catch{}}
+// Локальный кэш — только для быстрого показа; переполнение хранилища не ломает сайт.
+function saveLocal(){try{localStorage.setItem(DBKEY,JSON.stringify(entries))}catch(e){console.warn("Lokalni keš nije sačuvan",e)}}
+
+// Операция = что именно изменил пользователь. Применяется к любой версии базы.
+function applyOp(list,op){
+  let out=list.slice();
+  if(op.t==="upsert"){
+    for(const e of op.entries){
+      const k=keyOf(e.headword_latin), i=out.findIndex(x=>keyOf(x.headword_latin)===k);
+      if(i>=0)out[i]=e; else out.push(e);
+    }
+  }else if(op.t==="edit"){
+    const i=out.findIndex(x=>keyOf(x.headword_latin)===op.oldKey);
+    if(i>=0)out[i]=op.entry; else out.push(op.entry);
+    const nk=keyOf(op.entry.headword_latin);
+    out=out.filter(x=>x===op.entry||keyOf(x.headword_latin)!==nk);
+  }else if(op.t==="delete"){
+    out=out.filter(x=>keyOf(x.headword_latin)!==op.key);
+  }
+  return sortEntries(out);
+}
+
+// Свежая база с GitHub. Файл > 1 МБ, поэтому содержимое берём как raw-blob по его sha.
+async function fetchRemote(c){
+  const h=ghHeaders(c.token);
+  const m=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${c.path}?ref=${encodeURIComponent(c.branch)}&_=${Date.now()}`,{headers:h,cache:"no-store"});
+  if(!m.ok)throw new Error(`GitHub ${m.status}`);
+  const meta=await m.json();
+  const b=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/git/blobs/${meta.sha}`,{headers:{...h,"Accept":"application/vnd.github.raw+json"},cache:"no-store"});
+  if(!b.ok)throw new Error(`GitHub blob ${b.status}`);
+  const d=JSON.parse(await b.text());
+  if(!Array.isArray(d.entries))throw new Error("Neispravna baza na GitHub-u");
+  return {sha:meta.sha,entries:d.entries};
+}
+
+async function commitOps(ops,message,statusEl){
+  const c=getAuth();
+  for(let attempt=1;attempt<=3;attempt++){
+    if(statusEl){statusEl.className="status";statusEl.textContent="Čuvanje na GitHub…"}
+    const r=await fetchRemote(c);
+    const list=ops.reduce(applyOp,sortEntries(r.entries.slice()));
+    const pr=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${c.path}`,{
+      method:"PUT",headers:ghHeaders(c.token),
+      body:JSON.stringify({message,content:b64encode(JSON.stringify({entries:list},null,2)),sha:r.sha,branch:c.branch})
+    });
+    if((pr.status===409||pr.status===422)&&attempt<3)continue;   // базу только что изменили — берём заново
+    if(!pr.ok)throw new Error(`GitHub ${pr.status}: ${(await pr.text()).slice(0,200)}`);
+    const pd=await pr.json();
+    try{localStorage.setItem(SHAKEY,pd.content.sha)}catch{}
+    return list;
+  }
+}
+
+function hasToken(){try{getAuth();return true}catch{return false}}
+function refreshUI(){
+  if(selected&&!entries.some(e=>e.headword_latin===selected))selected=entries[0]?.headword_latin||null;
+  buildFilters();renderList();renderEntry();
+}
+
+// Любое изменение: сразу показать, поставить в очередь, отправить очередь на GitHub.
+async function runOps(ops,message,statusEl,okText){
+  entries=ops.reduce(applyOp,entries);saveLocal();refreshUI();
+  const queue=loadQueue().concat(ops);saveQueue(queue);
+  if(!hasToken()){
+    statusEl.className="status warn";
+    statusEl.textContent=`${okText} Sačuvano samo u ovom pregledaču: GitHub nije podešen (⚙ → GitHub).`;
+    return false;
+  }
+  try{
+    entries=await commitOps(queue,message,statusEl);
+    markSynced();saveLocal();refreshUI();
+    statusEl.className="status ok";statusEl.textContent=`${okText} Sačuvano na GitHub.`;
+    return true;
+  }catch(err){
+    statusEl.className="status err";
+    statusEl.textContent=`${okText} Sačuvano lokalno, GitHub nije uspeo (${err.message}). Pokušajte ponovo: ⚙ → GitHub → Sačuvaj na GitHub.`;
+    return false;
+  }
+}
+
+async function init(){
+  const local=loadLocal();
+  if(local.length){                      // мгновенно показать последнюю копию
+    entries=sortEntries(local.slice());
+    selected=entries[0]?.headword_latin||null;
+    buildAlphabet();refreshUI();
+  }
+  try{
+    // Условный запрос: если база не менялась, браузер берёт её из своего кэша, без 4 МБ.
+    const r=await fetch("data/frazeoteka.json",{cache:"no-cache"});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    if(!Array.isArray(d.entries))throw new Error("Neispravna baza");
+    const remote=sortEntries(d.entries.slice());
+    // Переход со старой схемы: несохранённые правки → очередь (только отличающиеся статьи).
+    if(localStorage.getItem(DIRTYKEY)==="1"&&local.length&&!loadQueue().length){
+      // сравнение по точному заголовку: в базе есть статьи, отличающиеся только пунктуацией
+      const rset=new Set(remote.map(e=>JSON.stringify(e)));
+      const diff=local.filter(e=>!rset.has(JSON.stringify(e)));
+      if(diff.length)saveQueue([{t:"upsert",entries:diff}]);
+      try{localStorage.removeItem(DIRTYKEY)}catch{}
+    }
+    const prev=selected;
+    entries=loadQueue().reduce(applyOp,remote);
+    saveLocal();
+    selected=entries.some(e=>e.headword_latin===prev)?prev:(entries[0]?.headword_latin||null);
+  }catch(err){
+    console.warn("Aktuelna baza nije učitana, koristi se lokalna kopija.",err);
+    if(!local.length)entries=[];
+  }
+  buildAlphabet();refreshUI();
+}
+
+// ---------- Dodaj JSON ----------
+$("addJsonBtn").onclick=async()=>{
+  const text=$("jsonInput").value;
+  let arr,rep;
+  try{arr=parseIncoming(text);rep=importReport(arr)}
+  catch(err){$("addStatus").className="status err";$("addStatus").textContent=err.message;return}
+  if(isRisky(rep)&&pendingImport!==text){
+    pendingImport=text;
+    $("addJsonBtn").textContent="Potvrdi dodavanje";
+    $("addStatus").className="status warn";
+    $("addStatus").innerHTML="Pronađene su postojeće ili slične odrednice. Proverite spisak i pritisnite „Potvrdi dodavanje“ ako je sve u redu."+reportHTML(rep);
+    return;
+  }
+  resetAddBtn();
+  const keys=new Set(entries.map(e=>keyOf(e.headword_latin)));
+  const u=arr.filter(e=>keys.has(keyOf(e.headword_latin))).length, a=arr.length-u;
+  selected=arr[arr.length-1].headword_latin;
+  const ok=await runOps([{t:"upsert",entries:arr}],`Sajt: dodato ${a}, zamenjeno ${u}`,$("addStatus"),`Dodato: ${a}, ažurirano: ${u}.`);
+  if(ok)$("jsonInput").value="";
+};
+
+// ---------- GitHub dugmad ----------
+$("pullBtn").onclick=async()=>{
+  try{
+    const c=getAuth();
+    $("ghStatus").className="status";$("ghStatus").textContent="Učitavanje…";
+    const r=await fetchRemote(c);
+    const q=loadQueue();
+    entries=q.reduce(applyOp,sortEntries(r.entries.slice()));
+    saveLocal();refreshUI();
+    $("ghStatus").className="status ok";
+    $("ghStatus").textContent=`Baza učitana sa GitHub-a (${entries.length} odrednica).`+(q.length?` Lokalnih izmena koje čekaju čuvanje: ${q.length}.`:"");
+  }catch(e){$("ghStatus").className="status err";$("ghStatus").textContent=e.message}
+};
+$("pushBtn").onclick=async()=>{
+  const q=loadQueue();
+  if(!q.length){$("ghStatus").className="status ok";$("ghStatus").textContent="Nema nesačuvanih izmena — sve je već na GitHub-u.";return}
+  try{
+    entries=await commitOps(q,`Sajt: ${q.length} sačuvanih izmena`,$("ghStatus"));
+    markSynced();saveLocal();refreshUI();
+    $("ghStatus").className="status ok";$("ghStatus").textContent=`Sačuvano na GitHub (izmena: ${q.length}).`;
+  }catch(e){$("ghStatus").className="status err";$("ghStatus").textContent=e.message}
+};
+
+// ---------- Uredi: sva polja i svi primeri ----------
+(function setupEditForm(){
+  ["f_exsr","f_exru","f_exsource"].forEach(id=>{const el=$(id);if(el)el.closest(".field").style.display="none"});
+  const regField=$("f_reg").closest(".field");
+  const box=document.createElement("div");
+  box.className="field";
+  box.innerHTML='<label>Primeri</label><div id="f_examples"></div><button type="button" class="btn" id="addExBtn">+ Dodaj primer</button>';
+  regField.insertAdjacentElement("afterend",box);
+  $("addExBtn").onclick=()=>{$("f_examples").appendChild(exBlock({}));renumberEx()};
+  $("f_type").setAttribute("list","typeList");
+  $("saveEditBtn").textContent="Sačuvaj";
+})();
+function exBlock(x){
+  const d=document.createElement("div");d.className="ex-edit";
+  d.innerHTML=`<div class="ex-head"><span class="ex-n"></span><button type="button" class="btn danger ex-del">Ukloni</button></div>
+    <textarea class="ex-sr" placeholder="Srpski (latinica)"></textarea>
+    <textarea class="ex-ru" placeholder="Ruski prevod"></textarea>
+    <input class="ex-src" placeholder="Izvor, npr. N1, 2026 (prazno za sopstveni primer)">
+    <input class="ex-url" placeholder="URL (nije obavezno)">`;
+  d.querySelector(".ex-sr").value=x.serbian_latin||"";
+  d.querySelector(".ex-ru").value=x.russian||"";
+  d.querySelector(".ex-src").value=x.source||"";
+  d.querySelector(".ex-url").value=x.url||"";
+  d.querySelector(".ex-del").onclick=()=>{d.remove();renumberEx()};
+  return d;
+}
+function renumberEx(){document.querySelectorAll("#f_examples .ex-n").forEach((s,i)=>s.textContent=`Primer ${i+1}`)}
+function collectExamples(){
+  return [...document.querySelectorAll("#f_examples .ex-edit")].map(d=>{
+    const x={serbian_latin:d.querySelector(".ex-sr").value.trim(),russian:d.querySelector(".ex-ru").value.trim(),source:d.querySelector(".ex-src").value.trim()};
+    const u=d.querySelector(".ex-url").value.trim(); if(u)x.url=u;
+    return x;
+  }).filter(x=>x.serbian_latin||x.russian);
+}
+function openEdit(){
+  const e=entries.find(x=>x.headword_latin===selected);
+  if(!e)return;
+  $("f_head").value=e.headword_latin||"";
+  $("f_type").value=e.type||"";
+  $("f_def").value=e.definition_ru||"";
+  $("f_analogs").value=(e.synonyms_sr||e.analogs_ru||[]).join(" • ");
+  $("f_literal").value=e.literal_ru||"";
+  $("f_reg").value=e.register||"";
+  $("f_note").value=e.note||"";
+  $("f_keyword").value=e.keyword||"";
+  const box=$("f_examples");box.innerHTML="";
+  const list=(e.examples||[]).map((x,i)=>i===0&&!x.source&&e.source?{...x,source:e.source}:x);
+  (list.length?list:[{}]).forEach(x=>box.appendChild(exBlock(x)));
+  renumberEx();
+  $("editStatus").textContent="";
+}
+$("saveEditBtn").onclick=async()=>{
+  const old=entries.find(x=>x.headword_latin===selected);
+  if(!old)return;
+  const head=$("f_head").value.trim();
+  if(!head){$("editStatus").className="status err";$("editStatus").textContent="Odrednica mora imati naslov.";return}
+  const nk=keyOf(head);
+  const clash=entries.find(x=>x!==old&&keyOf(x.headword_latin)===nk);
+  if(clash&&!confirm(`„${clash.headword_latin}“ već postoji. Zameniti je ovom odrednicom?`))return;
+  const e={...old,
+    headword_latin:head,
+    type:$("f_type").value.trim(),
+    definition_ru:$("f_def").value.trim(),
+    synonyms_sr:$("f_analogs").value.split("•").map(x=>x.trim()).filter(Boolean),
+    literal_ru:$("f_literal").value.trim(),
+    register:$("f_reg").value.trim(),
+    examples:collectExamples(),
+    note:$("f_note").value.trim(),
+    keyword:$("f_keyword").value.trim()
+  };
+  delete e.source;delete e.analogs_ru;
+  selected=head;
+  await runOps([{t:"edit",oldKey:keyOf(old.headword_latin),entry:e}],`Sajt: izmena „${head}“`,$("editStatus"),"Izmena sačuvana.");
+};
+$("deleteBtn").onclick=async()=>{
+  const e=entries.find(x=>x.headword_latin===selected);
+  if(!e)return;
+  if(!confirm(`Obrisati „${e.headword_latin}“?`))return;
+  const i=entries.indexOf(e);
+  selected=(entries[i+1]||entries[i-1])?.headword_latin||null;
+  await runOps([{t:"delete",key:keyOf(e.headword_latin)}],`Sajt: obrisano „${e.headword_latin}“`,$("editStatus"),`„${e.headword_latin}“ obrisano.`);
+};
+// --- END PATCH 3 ---
 
 init();
 </script>
