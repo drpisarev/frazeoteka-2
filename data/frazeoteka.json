@@ -1051,6 +1051,38 @@
       "keyword": "baciti se oko vrata"
     },
     {
+      "headword_latin": "Baš me briga",
+      "type": "replika",
+      "definition_ru": "мне всё равно; плевать; да мне-то что",
+      "synonyms_sr": [
+        "briga me",
+        "nije me briga",
+        "boli me uvo (razg.)",
+        "ne zanima me"
+      ],
+      "literal_ru": "",
+      "register": "razg.; bezlična konstrukcija: (baš) me / te / ga briga + za + akuz. ili + šta / da …",
+      "examples": [
+        {
+          "serbian_latin": "Baš me briga šta će reći komšije.",
+          "russian": "Да плевать мне, что скажут соседи.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Ma baš me briga za njegovo mišljenje.",
+          "russian": "Да мне всё равно, что он думает.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Koga briga?",
+          "russian": "Кому какое дело?",
+          "source": ""
+        }
+      ],
+      "note": "Конструкция безличная: тот, кому «всё равно», стоит в винительном падеже (me, te, ga), а briga формально выступает подлежащим. Baš здесь просто усиливает отказ от интереса, а не значит «именно». Предмет безразличия вводится через za + винительный (briga me za njega) или придаточным (briga me šta misliš). Ловушка: brinuti se za nekoga значит, наоборот, «заботиться о ком-то, беспокоиться». Синоним boli me uvo заметно фамильярнее.",
+      "keyword": "briga"
+    },
+    {
       "headword_latin": "Batina ima dva kraja",
       "type": "poslovica",
       "definition_ru": "палка о двух концах; насилие или угрозы могут обернуться против самого угрожающего",
@@ -1693,6 +1725,38 @@
       ],
       "note": "Trunka буквально означает крошечную частицу. Поэтому bez trunke усиливает отрицание: «ни капли, ни малейшего следа».",
       "keyword": "bez trunke savesti"
+    },
+    {
+      "headword_latin": "Bez veze",
+      "type": "izraz",
+      "definition_ru": "ерунда, глупость; бессмысленно; просто так, на пустом месте",
+      "synonyms_sr": [
+        "besmisleno",
+        "glupo",
+        "tek tako",
+        "nikakav (razg.)"
+      ],
+      "literal_ru": "",
+      "register": "razg.; prilog i nepromenljivi pridev: bez veze film, ponašaš se bez veze",
+      "examples": [
+        {
+          "serbian_latin": "Film je bio bez veze, izašli smo posle pola sata.",
+          "russian": "Фильм был ерундовый, мы ушли через полчаса.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Što se ljutiš bez veze?",
+          "russian": "Чего ты злишься на пустом месте?",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Pričaš bez veze.",
+          "russian": "Несёшь чушь.",
+          "source": ""
+        }
+      ],
+      "note": "Не путать с буквальным «без связи»: это оценка — «глупо, никчёмно, беспричинно». Работает как наречие (pričati bez veze) и как несклоняемое определение (bez veze lik — «никчёмный тип»). Производные: bezvezan — «пустой, бессмысленный», bezveznjak — «никчёмный человек». Нормативно пишется раздельно; слитное bezveze — частое неформальное написание.",
+      "keyword": "bez veze"
     },
     {
       "headword_latin": "Bez zamerke",
@@ -13560,6 +13624,33 @@
       "keyword": "ići na dušu; krivica; odgovornost"
     },
     {
+      "headword_latin": "Ići nekome na jetru",
+      "type": "frazeologizam",
+      "definition_ru": "действовать на нервы; бесить; сидеть в печёнках",
+      "synonyms_sr": [
+        "ići nekome na živce",
+        "nervirati",
+        "ići nekome na nerve (razg.)",
+        "smarati (sleng)"
+      ],
+      "literal_ru": "идти кому-то на печень",
+      "register": "razg., ekspres.; neko / nešto ide nekome (dativ) na jetru",
+      "examples": [
+        {
+          "serbian_latin": "Ide mi na jetru kad neko priča tokom filma.",
+          "russian": "Меня бесит, когда кто-то разговаривает во время фильма.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Počeo je da mi ide na jetru sa tim pitanjima.",
+          "russian": "Он начал меня доставать этими вопросами.",
+          "source": ""
+        }
+      ],
+      "note": "Экспрессивный вариант выражения ići nekome na živce. Образ печени как вместилища раздражения близок русскому «сидеть в печёнках», поэтому выражение легко запомнить. Тот, кого раздражают, стоит в дательном падеже (mi, ti, mu), а раздражитель — подлежащее: Ide mi na jetru njegovo kašnjenje.",
+      "keyword": "jetra"
+    },
+    {
       "headword_latin": "Ići nekome na živce",
       "type": "frazeologizam",
       "definition_ru": "действовать на нервы; раздражать; бесить",
@@ -17593,6 +17684,32 @@
       "keyword": "kadija te tuži kadija ti sudi"
     },
     {
+      "headword_latin": "Kako da ne",
+      "type": "replika",
+      "definition_ru": "конечно, разумеется; ирон. как же!, ага, щас; держи карман шире",
+      "synonyms_sr": [
+        "naravno",
+        "svakako",
+        "ma da, sigurno (iron.)"
+      ],
+      "literal_ru": "",
+      "register": "razg.; značenje zavisi od intonacije: učtiva saglasnost ili ironično poricanje",
+      "examples": [
+        {
+          "serbian_latin": "— Možeš li da mi pomogneš? — Kako da ne, odmah dolazim.",
+          "russian": "— Поможешь мне? — Конечно, сейчас подойду.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "— Vratiće ti pare do petka. — Kako da ne! Čekam ih već godinu dana.",
+          "russian": "— Он вернёт тебе деньги к пятнице. — Ага, как же! Я их уже год жду.",
+          "source": ""
+        }
+      ],
+      "note": "Ловушка для русского: отрицание ne сбивает с толку, но в прямом значении это утвердительное «конечно» (часто в сфере обслуживания: официант, продавец). Не менее частотно ироническое употребление — «как же, жди». Различить их можно только по интонации и контексту; в письменной речи ирония обычно подкреплена восклицательным знаком или продолжением фразы.",
+      "keyword": "kako da ne"
+    },
+    {
       "headword_latin": "Kako se uzme",
       "type": "replika",
       "definition_ru": "смотря как посмотреть; это как считать; вопрос спорный",
@@ -18486,6 +18603,38 @@
       ],
       "note": "Почти полный эквивалент русского «капля в море». Особенно часто встречается конструкция samo kap u moru, подчёркивающая, что предпринятое или имеющееся слишком мало по сравнению с масштабом задачи.",
       "keyword": "kap u moru; malo; nedovoljno"
+    },
+    {
+      "headword_latin": "Kapirati",
+      "type": "glagol",
+      "definition_ru": "понимать; сечь; въезжать",
+      "synonyms_sr": [
+        "razumeti",
+        "kontati (razg.)",
+        "provaliti (sleng)"
+      ],
+      "literal_ru": "",
+      "register": "razg.; nesvr.; svr. skapirati, ukapirati; često kao upitna poštapalica kapiraš? / kapirate?",
+      "examples": [
+        {
+          "serbian_latin": "Mangupi nikad ne diraju slabije, kapirate?",
+          "russian": "Настоящие пацаны никогда не трогают слабых, сечёте?",
+          "source": "Nova.rs, 2022",
+          "url": "https://nova.rs/kultura/bozo-koprivica-intervju-beograd/"
+        },
+        {
+          "serbian_latin": "Kapiraš šta hoću da kažem?",
+          "russian": "Сечёшь, что я хочу сказать?",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Tek sad sam skapirao o čemu se radi.",
+          "russian": "Только сейчас я въехал, в чём дело.",
+          "source": ""
+        }
+      ],
+      "note": "Разговорный синоним razumeti романского происхождения (ср. ит. capire, нем. kapieren). Очень часто встречается как вопрос-уточнение в конце фразы: kapiraš? / kapirate? — «сечёшь? / понимаете?», у некоторых это слово-паразит. Совершенный вид — skapirati / ukapirati («дошло, въехал»). В официальной речи не употребляется.",
+      "keyword": "kapirati"
     },
     {
       "headword_latin": "Kasno Marko na Kosovo stiže",
@@ -21788,6 +21937,38 @@
       ],
       "note": "Выражение входит в сербскую зоонимную фразеологию; его мотивацию исследователи связывают с территориальностью и привязанностью собаки, хотя происхождение образа не вполне прозрачно.",
       "keyword": "ljubomoran; pas"
+    },
+    {
+      "headword_latin": "Ma daj",
+      "type": "uzvik",
+      "definition_ru": "да ладно!; брось!; да ты что!",
+      "synonyms_sr": [
+        "ma nemoj",
+        "ma idi (razg.)",
+        "ajde, molim te",
+        "ne lupaj (razg.)"
+      ],
+      "literal_ru": "",
+      "register": "razg.; neverica, neslaganje ili iznenađenje",
+      "examples": [
+        {
+          "serbian_latin": "Ma daj, nije valjda tako skupo!",
+          "russian": "Да ладно, неужели так дорого!",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Ma daj, ne preteruj.",
+          "russian": "Да брось, не преувеличивай.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "— Dobio sam otkaz. — Ma daj! Zašto?",
+          "russian": "— Меня уволили. — Да ты что! За что?",
+          "source": ""
+        }
+      ],
+      "note": "Ma — усилительная частица (≈ «да»), daj — повелительное от dati, но значение «дай» полностью стёрлось. Три оттенка: недоверие («да ладно»), несогласие или упрёк («брось»), удивление («да ты что»). Ma nemoj ближе всего к удивлённому «да ты что!», а ne lupaj — грубее: «не неси чушь».",
+      "keyword": "ma daj"
     },
     {
       "headword_latin": "Ma ko mi kaže!",
@@ -27559,6 +27740,33 @@
       "keyword": "nema vajde"
     },
     {
+      "headword_latin": "Nema veze",
+      "type": "replika",
+      "definition_ru": "ничего страшного; неважно; не беда",
+      "synonyms_sr": [
+        "ništa strašno",
+        "nije bitno",
+        "ne brini",
+        "u redu je"
+      ],
+      "literal_ru": "",
+      "register": "razg.-neutr.; nema veze + što / da …",
+      "examples": [
+        {
+          "serbian_latin": "— Izvini što kasnim. — Nema veze.",
+          "russian": "— Прости, что опоздал. — Ничего страшного.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Nema veze što pada kiša, idemo.",
+          "russian": "Неважно, что идёт дождь, пойдём.",
+          "source": ""
+        }
+      ],
+      "note": "Стандартный ответ на извинение, как русское «ничего». Придаточное вводится через što или da: nema veze što si zaboravio — «неважно, что ты забыл». В полном предложении те же слова значат «не иметь отношения»: To nema veze sa tobom — «Это к тебе не относится»; Kakve to veze ima? — «Какое это имеет значение?». Ср. nemati blage veze — «понятия не иметь».",
+      "keyword": "nema veze"
+    },
+    {
       "headword_latin": "Nema za Marka kape",
       "type": "poslovica",
       "definition_ru": "такому человеку ничем не угодишь; невозможно подобрать то, что его устроит",
@@ -28855,6 +29063,39 @@
       ],
       "note": "Выражение демонстративно отвергает трусость: «я не испугаюсь / не отступлю». Оно строится на грубом традиционном противопоставлении мужской храбрости женским гениталиям, поэтому сегодня может восприниматься не только как вульгарное, но и как откровенно мачистское. Русский перевод лучше давать функционально — «не робкого десятка», «не трус», — а не копировать буквальный образ.",
       "keyword": "mama pičku rodila"
+    },
+    {
+      "headword_latin": "Nije mi do nečega",
+      "type": "izraz",
+      "definition_ru": "мне не до чего-л.; нет настроения на что-л.; не хочется",
+      "synonyms_sr": [
+        "nisam raspoložen za to",
+        "nemam volje za to",
+        "ne da mi se (razg.)"
+      ],
+      "literal_ru": "",
+      "register": "razg.-neutr.; nekome nije do + genitiv: nije mi do šale, do smeha, do priče; nije mi ni do čega",
+      "examples": [
+        {
+          "serbian_latin": "Većini naravno nije do smeha i sve je to razumljivo.",
+          "russian": "Большинству, разумеется, не до смеха, и это вполне понятно.",
+          "source": "Nova.rs",
+          "url": "https://nova.rs/kolumne/pise-ranko-pivljanin-smemo-li-se-smejati/"
+        },
+        {
+          "serbian_latin": "Kao spava mi se, nije mi ni do čega.",
+          "russian": "Типа спать хочется, ни до чего нет дела.",
+          "source": "Nova.rs",
+          "url": "https://nova.rs/kolumne/pise-ivan-mrdjen-vadjenje-na-dzet-leg/"
+        },
+        {
+          "serbian_latin": "Izvini, danas mi nije do izlaska.",
+          "russian": "Извини, мне сегодня не до гулянок.",
+          "source": ""
+        }
+      ],
+      "note": "Почти полное соответствие русскому «мне не до…», включая родительный падеж после do. В сербском акцент обычно на отсутствии настроения или желания; значение «некогда, есть дела поважнее» чаще передают через nemam vremena za to. Усиление: nije mi ni do čega — «ни до чего нет дела, ничего не хочется».",
+      "keyword": "nije mi do"
     },
     {
       "headword_latin": "Nije ni ona cvećka",
@@ -49441,6 +49682,33 @@
       "keyword": "taman mi je"
     },
     {
+      "headword_latin": "Taman posla",
+      "type": "replika",
+      "definition_ru": "ещё чего!; ни в коем случае; что вы, нисколько",
+      "synonyms_sr": [
+        "ni slučajno",
+        "ma kakvi (razg.)",
+        "nikako",
+        "ne dolazi u obzir"
+      ],
+      "literal_ru": "как раз дела",
+      "register": "razg.; odlučno odbijanje ili učtivo poricanje",
+      "examples": [
+        {
+          "serbian_latin": "— Hoćeš li da mu oprostiš? — Taman posla!",
+          "russian": "— Ты его простишь? — Ещё чего!",
+          "source": ""
+        },
+        {
+          "serbian_latin": "— Smetam li? — Taman posla, sedi slobodno.",
+          "russian": "— Я не мешаю? — Что ты, нисколько, садись.",
+          "source": ""
+        }
+      ],
+      "note": "Смысл из слов не выводится. Два оттенка: резкий отказ («ещё чего!») и вежливое отрицание в ответ на извинение или опасение собеседника («что вы, нисколько»). Какой из них имеется в виду, определяют ситуация и интонация. Taman — турцизм (тур. tamam) со значением «как раз, точно»; как сложилось значение всего выражения, надёжно не установлено.",
+      "keyword": "taman posla"
+    },
+    {
       "headword_latin": "Tamna mrlja",
       "type": "kolokacija",
       "definition_ru": "тёмное пятно; позорная страница; обстоятельство, порочащее репутацию",
@@ -63328,6 +63596,38 @@
       ],
       "note": "Устойчивый возглас, когда человек хочет буквально «исчезнуть» от стыда или неловкости. Может также выражать шок и возмущение, но базовый образ — желание провалиться сквозь землю.",
       "keyword": "zemljo otvori se; stid; blam"
+    },
+    {
+      "headword_latin": "Zezati (se)",
+      "type": "glagol",
+      "definition_ru": "прикалываться, шутить, дурачиться; подкалывать, разыгрывать (кого-л.)",
+      "synonyms_sr": [
+        "šaliti se",
+        "zafrkavati (se) (razg.)",
+        "zajebavati (se) (vulg.)"
+      ],
+      "literal_ru": "",
+      "register": "razg.; nesvr.; zezati nekoga (akuz.) / zezati se",
+      "examples": [
+        {
+          "serbian_latin": "Mi smo besmisleni likovi koji se dobro zezaju i to je to.",
+          "russian": "Мы бессмысленные персонажи, которые классно прикалываются, и всё.",
+          "source": "Nova.rs",
+          "url": "https://nova.rs/zabava/intervju-igor-brakus-vucicu-brate-idi-odmori-malo/"
+        },
+        {
+          "serbian_latin": "Ne ljuti se, samo sam te zezao.",
+          "russian": "Не обижайся, я просто тебя подкалывал.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Zezaš me?",
+          "russian": "Ты прикалываешься?",
+          "source": ""
+        }
+      ],
+      "note": "Zezati nekoga — «подкалывать, разыгрывать кого-то», zezati se — «дурачиться, шутить, весело проводить время»; существительные zezanje, zezancija. Важно: совершенный вид zeznuti смещается в другое значение — zeznuti nekoga «надуть, подставить», zeznuti se «ошибиться, облажаться», zeznuto «сложно, муторно» (zeznuta situacija). Zajebavati (se) — та же модель, но грубое.",
+      "keyword": "zezati"
     },
     {
       "headword_latin": "Zglajznuti",
