@@ -33216,6 +33216,37 @@
       "keyword": "Pirova pobeda; pobeda; gubici"
     },
     {
+      "headword_latin": "Piš-pauza",
+      "type": "sleng",
+      "definition_ru": "перерыв, чтобы сходить в туалет; «технический перерыв» (шутл.)",
+      "synonyms_sr": [
+        "pauza za toalet",
+        "pauza za WC"
+      ],
+      "literal_ru": "",
+      "register": "razg., šalj.; ići / krenuti na piš-pauzu; stati na piš-pauzu; napraviti piš-pauzu",
+      "examples": [
+        {
+          "serbian_latin": "…novinari izveštači morali da love učesnike razgovora kad ovi krenu na piš-pauzu.",
+          "russian": "…журналистам приходилось ловить участников переговоров, когда те выходили в туалет.",
+          "source": "Konkretno",
+          "url": "https://www.konkretno.co.rs/politika-i-drustvo/politika/opancar-agencija-javlja-vasar-je-bio-a-na-vasaru-sve-po-starom"
+        },
+        {
+          "serbian_latin": "Hajde da stanemo na piš-pauzu na sledećoj pumpi.",
+          "russian": "Давай остановимся пописать на следующей заправке.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Pet minuta piš-pauze, pa nastavljamo.",
+          "russian": "Пять минут технического перерыва, и продолжаем.",
+          "source": ""
+        }
+      ],
+      "note": "Шутливое слово по образцу puš-pauza («перекур»): piš — от pišati / piškiti. Особенно типично для долгой дороги на машине, длинных собраний и дружеских компаний. Звучит фамильярно, но не грубо. В официальной обстановке говорят просто pauza или moram do toaleta. Встречается и раздельное написание piš pauza; дефисное piš-pauza — обычнее.",
+      "keyword": "piš-pauza"
+    },
+    {
       "headword_latin": "Piši propalo",
       "type": "izraz",
       "definition_ru": "Пиши пропало; дело безнадёжно; можно считать, что всё потеряно или сорвалось.",
@@ -39098,6 +39129,31 @@
       ],
       "note": "В отличие от нейтрального odustati od nekoga, оборот часто содержит идею предательства или сознательного отказа спасать того, кому раньше помогали. Русское «спустить по течению» такого устойчивого значения не имеет; обычно нужны «сдать», «бросить», «пожертвовать кем-то», «оставить на произвол судьбы». Не путать с pustiti vodu — «спустить воду».",
       "keyword": "pustiti niz vodu"
+    },
+    {
+      "headword_latin": "Puš-pauza",
+      "type": "sleng",
+      "definition_ru": "перекур; перерыв на сигарету",
+      "synonyms_sr": [
+        "pauza za cigaretu",
+        "pauza za pljugu (sleng)"
+      ],
+      "literal_ru": "",
+      "register": "razg.; ići / izaći na puš-pauzu; napraviti puš-pauzu",
+      "examples": [
+        {
+          "serbian_latin": "Idem na puš-pauzu, vraćam se za pet minuta.",
+          "russian": "Я на перекур, вернусь через пять минут.",
+          "source": ""
+        },
+        {
+          "serbian_latin": "Nepušači se žale da pušači imaju više puš-pauza nego oni pauza za kafu.",
+          "russian": "Некурящие жалуются, что у курильщиков перекуров больше, чем у них перерывов на кофе.",
+          "source": ""
+        }
+      ],
+      "note": "От pušiti «курить»; точное соответствие русскому «перекур». По этой модели шутливо образована piš-pauza. Осторожно: у глагола pušiti есть и вульгарное сленговое значение, поэтому puš-pauza иногда обыгрывается в двусмысленных шутках; в обычной речи слово безобидно. Пишут и раздельно: puš pauza.",
+      "keyword": "puš-pauza"
     },
     {
       "headword_latin": "Pušiti kao Turčin",
