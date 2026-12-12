@@ -10689,6 +10689,39 @@
       "keyword": "evo trčim"
     },
     {
+      "headword_latin": "Fajront",
+      "type": "imenica",
+      "definition_ru": "время закрытия (кафаны, бара); «закрываемся!»; конец рабочего дня, шабаш",
+      "synonyms_sr": [
+        "fajrant (var.)",
+        "zatvaranje lokala",
+        "kraj radnog vremena"
+      ],
+      "literal_ru": "",
+      "register": "razg., germanizam; fajront je u ponoć; posle fajronta; raditi do fajronta; Fajront! (uzvik konobara)",
+      "examples": [
+        {
+          "serbian_latin": "Kafana Na Balkanu svoja vrata otvara u 22:30, fajront je u 04:00.",
+          "russian": "Кафана «На Балкану» открывается в 22:30, закрывается в 4 утра.",
+          "source": "Beograd noću",
+          "url": "https://www.beogradnocu.com/kafane-u-beogradu/kafana-na-balkanu/"
+        },
+        {
+          "serbian_latin": "Fajront će biti radnim danima u ponoć, a petkom i subotom sat posle.",
+          "russian": "По будням заведения будут закрываться в полночь, а по пятницам и субботам — на час позже.",
+          "source": "B92",
+          "url": "https://www.b92.net/o/biz/komentari?nav_id=510591"
+        },
+        {
+          "serbian_latin": "— Momci, fajront! — Ajde još jednu, poslednju!",
+          "russian": "— Ребята, закрываемся! — Ну давай ещё по одной, последней!",
+          "source": ""
+        }
+      ],
+      "note": "Германизм: от нем. Feierabend «конец рабочего дня»; есть и вариант fajrant. В живой речи слово прежде всего про кафаны и бары: момент, когда объявляют закрытие и больше не наливают. Типичны posle fajronta «после закрытия» и raditi do fajronta «работать до закрытия». Ближайший русский аналог по духу — «шабаш!» или «закрываемся!». Шутливо так говорят и дома, когда пора расходиться.",
+      "keyword": "fajront"
+    },
+    {
       "headword_latin": "Fale samo od popa uši",
       "type": "izraz",
       "definition_ru": "чего тут только нет!; всё возможное уже собрано; только поповых ушей не хватает",
