@@ -39347,6 +39347,40 @@
       "keyword": "rezerva"
     },
     {
+      "headword_latin": "Raditi kao crnac",
+      "type": "poređenje",
+      "definition_ru": "вкалывать как раб; пахать как проклятый; работать на износ за гроши",
+      "synonyms_sr": [
+        "crnčiti",
+        "raditi kao konj",
+        "rintati",
+        "ubijati se od posla"
+      ],
+      "literal_ru": "работать как негр",
+      "register": "razg., ekspres.; rasno obojeno, mnogima uvredljivo; najčešće u 1. licu: radim kao crnac",
+      "examples": [
+        {
+          "serbian_latin": "Radim kao crnac, ne stižem da ganjam žene.",
+          "russian": "Пашу как проклятый, некогда за женщинами бегать.",
+          "source": "Srpskainfo",
+          "url": "https://srpskainfo.com/radim-kao-crnac-ne-stizem-da-ganjam-zene-marko-na-kocicevom-zboru-nosi-majicu-sa-ovom-porukom-foto/"
+        },
+        {
+          "serbian_latin": "Radim kao crnac a onda dođem kući da perem, peglam, kuvam, brišem.",
+          "russian": "Вкалываю как проклятая, а потом прихожу домой стирать, гладить, готовить, убирать.",
+          "source": "B92, komentar čitaoca",
+          "url": "https://superzena.b92.net/o/komentari?nav_id=1074203"
+        },
+        {
+          "serbian_latin": "Radim kao crnac, a plata ista kao pre pet godina.",
+          "russian": "Пашу как раб, а зарплата та же, что пять лет назад.",
+          "source": ""
+        }
+      ],
+      "note": "Образ восходит к рабству чернокожих на плантациях: тяжёлая работа «под кнутом» за еду и ночлег. Обычно это жалоба на перегрузку и маленькую плату, а не похвала трудолюбию, — в отличие от нейтрального raditi kao konj. Сегодня выражение многие считают расистским или как минимум устаревшим, поэтому в официальной речи и при незнакомых людях лучше сказать raditi kao konj или ubijati se od posla. От того же корня глагол crnčiti — «вкалывать, надрываться»: ceo dan crnčim; он воспринимается мягче и звучит обыденно. Встречаются шутливые рифмованные продолжения (radim kao crnac, a …), устойчивого варианта нет.",
+      "keyword": "crnac"
+    },
+    {
       "headword_latin": "Raditi kao konj",
       "type": "frazeologizam",
       "definition_ru": "пахать как лошадь; очень тяжело и много работать",
