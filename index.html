@@ -1090,6 +1090,24 @@ function sidx(e){
   return s;
 }
 
+// Основа слова для поиска по другим формам: отрезаем типичное окончание, оставляя не меньше 4 букв.
+const SR_ENDINGS=["ivati","ovati","avati","ujem","ujes","uje","ujemo","ujete","uju",
+  "iti","eti","ati","uti","ila","ilo","ili","ile","ela","elo","eli","ele","ala","alo","ali","ale","ula","ulo","uli","ule",
+  "imo","ite","emo","ete","amo","ate","ama","ima","ima","ama","omu","emu","oga","ega","ome","eme","ih","im","is","es","as","io","eo","ao","uo",
+  "om","em","og","eg","oj","ej","ju","je","ja","a","e","i","o","u"].sort((a,b)=>b.length-a.length);
+const STEM_CACHE=new Map();
+function stemOf(t){
+  if(STEM_CACHE.has(t))return STEM_CACHE.get(t);
+  let r=null;
+  if(t.length>=5&&/^[a-z]+$/.test(t)){
+    for(const e of SR_ENDINGS){
+      if(t.endsWith(e)&&t.length-e.length>=4){r=t.slice(0,-e.length);break}
+    }
+  }
+  STEM_CACHE.set(t,r);
+  return r;
+}
+
 function scoreEntry(e,q,qt){
   const s=sidx(e);
   let total=0;
@@ -1100,6 +1118,15 @@ function scoreEntry(e,q,qt){
     else if(s.d.includes(" "+t))best=30; else if(s.d.includes(t))best=20;
     else if(s.x.includes(" "+t))best=14; else if(s.x.includes(t))best=10;
     else if(s.n.includes(" "+t))best=6; else if(s.n.includes(t))best=4;
+    if(best<70){                 // другая форма слова: utuvila → utuv… (utuviti), glavu → glav… (glava)
+      const st=stemOf(t);
+      if(st){
+        const w=" "+st; let sb=0;
+        if(s.h.includes(w))sb=70; else if(s.k.includes(w))sb=30;
+        else if(s.d.includes(w))sb=20; else if(s.x.includes(w))sb=9; else if(s.n.includes(w))sb=4;
+        if(sb>best)best=sb;
+      }
+    }
     if(!best)return 0;           // все слова запроса должны найтись
     total+=best;
   }
